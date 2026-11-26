@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libra — Library Portal</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#17243a;--muted:#718096;--primary:#4f46e5;--soft:#eef2ff;--green:#16a34a;--red:#dc2626;--amber:#d97706}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:#111827;color:white;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:800;letter-spacing:.3px}.brand span{color:#a5b4fc}header small{color:#cbd5e1}
+main{max-width:1200px;margin:30px auto;padding:0 20px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+h1{margin:0;font-size:28px}p{color:var(--muted);margin:8px 0}.panel{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 5px 22px #17243a0a;border:1px solid #e9edf5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.stat{padding:20px}.stat .label{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:27px;margin-top:10px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}.tab{border:0;padding:11px 16px;border-radius:10px;background:#e8eaf2;color:#475569;font-weight:700;cursor:pointer}.tab.active{background:var(--primary);color:white}
+.section{display:none}.section.active{display:block}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input,select{padding:12px;border:1px solid #dbe2ed;border-radius:10px;font:inherit;background:white;min-width:150px}button{cursor:pointer;font:inherit}
+.btn{border:0;background:var(--primary);color:white;padding:12px 16px;border-radius:10px;font-weight:700}.btn.secondary{background:#e8eaf2;color:#334155}.btn.danger{background:var(--red)}
+.seat-grid{display:grid;grid-template-columns:repeat(8,minmax(40px,1fr));gap:10px;margin:20px 0}.seat{border:0;border-radius:10px;padding:13px 4px;background:#dcfce7;color:#166534;font-weight:700}.seat.booked{background:#fee2e2;color:#991b1b}.seat.mine{outline:3px solid #a5b4fc}
+.legend{display:flex;gap:18px;color:var(--muted);font-size:13px}.legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:#dcfce7;margin-right:6px}.legend .occupied:before{background:#fee2e2}
+table{width:100%;border-collapse:collapse;margin-top:15px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #edf0f5}th{color:var(--muted);font-size:13px}
+.booklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:20px}.book{border:1px solid #e6eaf1;padding:18px;border-radius:14px}.book h3{margin:0 0 6px}.book .author{color:var(--muted);font-size:14px}.tag{display:inline-block;background:var(--soft);color:var(--primary);border-radius:20px;padding:5px 9px;font-size:12px;margin-top:12px}
+.notice{padding:12px;border-radius:10px;background:#eef2ff;color:#3730a3;margin-top:12px;display:none}.notice.show{display:block}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.seat-grid{grid-template-columns:repeat(4,1fr)}main{margin:20px auto;padding:0 12px}header{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">📚 Libra<span>.</span></div><div><small>Student Library Portal</small></div></header>
+<main>
+<div class="welcome"><div><h1>Library Dashboard</h1><p>Book a seat, explore books and manage your borrowing.</p></div><div class="row" style="max-width:330px"><input id="studentName" placeholder="Your name" aria-label="Your name"></div></div>
+<div class="stats">
+<div class="panel stat"><span class="label">Total seats</span><strong id="totalSeats">32</strong></div>
+<div class="panel stat"><span class="label">Available seats</span><strong id="availableSeats">32</strong></div>
+<div class="panel stat"><span class="label">Books available</span><strong id="availableBooks">8</strong></div>
+<div class="panel stat"><span class="label">Books issued</span><strong id="issuedCount">0</strong></div>
+</div>
+<div class="tabs"><button class="tab active" data-tab="seats">Seat Booking</button><button class="tab" data-tab="books">Book Catalogue</button><button class="tab" data-tab="issued">My Issued Books</button></div>
+<section id="seats" class="section active panel">
+<h2>Book a library seat</h2><p>Select a green seat to reserve it. Red seats are booked.</p>
+<div class="legend"><span>Available</span><span class="occupied">Occupied</span></div>
+<div class="seat-grid" id="seatGrid"></div><div id="seatNotice" class="notice"></div>
+</section>
+<section id="books" class="section panel">
+<h2>Book catalogue</h2><p>Search the catalogue and issue an available book.</p>
+<input id="bookSearch" placeholder="Search title or author..." style="width:100%;max-width:500px">
+<div class="booklist" id="bookList"></div><div id="bookNotice" class="notice"></div>
+</section>
+<section id="issued" class="section panel">
+<h2>My issued books</h2><p>Books you've issued using this demo account.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Book</th><th>Issued on</th><th>Due date</th><th>Action</th></tr></thead><tbody id="issuedTable"></tbody></table></div>
+<div id="returnNotice" class="notice"></div>
+</section>
+</main>
+<footer>Libra Library Portal • Demo project • Data is saved in this browser only</footer>
+<script>
+const booksSeed=[
+{id:1,title:"Python Programming",author:"John Zelle",copies:3},
+{id:2,title:"Introduction to Algorithms",author:"Thomas H. Cormen",copies:2},
+{id:3,title:"Clean Code",author:"Robert C. Martin",copies:1},
+{id:4,title:"The Pragmatic Programmer",author:"Andrew Hunt",copies:2},
+{id:5,title:"Database System Concepts",author:"Silberschatz",copies:3},
+{id:6,title:"Computer Networks",author:"Andrew S. Tanenbaum",copies:2},
+{id:7,title:"Operating System Concepts",author:"Abraham Silberschatz",copies:2},
+{id:8,title:"Artificial Intelligence",author:"Stuart Russell",copies:1}
+];
+const load=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
+let seats=load("libraSeats",{}), books=load("libraBooks",booksSeed), issued=load("libraIssued",[]);
+const nameInput=document.getElementById("studentName");
+nameInput.value=load("libraName","");
+nameInput.addEventListener("change",()=>localStorage.setItem("libraName",nameInput.value.trim()));
+function student(){return nameInput.value.trim()}
+function notice(id,msg){let e=document.getElementById(id);e.textContent=msg;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3500)}
+function save(){localStorage.setItem("libraSeats",JSON.stringify(seats));localStorage.setItem("libraBooks",JSON.stringify(books));localStorage.setItem("libraIssued",JSON.stringify(issued));localStorage.setItem("libraName",student());render()}
+function renderSeats(){let g=document.getElementById("seatGrid");g.innerHTML="";for(let i=1;i<=32;i++){let b=document.createElement("button");b.className="seat";b.textContent="S"+i;if(seats[i]){b.classList.add("booked");b.textContent="S"+i+" •";if(seats[i]===student())b.classList.add("mine")}b.title=seats[i]?("Reserved by "+seats[i]):"Available";b.onclick=()=>{if(!student()){notice("seatNotice","Enter your name above before booking.");return}if(seats[i]){if(seats[i]===student()){delete seats[i];save();notice("seatNotice","Your seat reservation was cancelled.")}else notice("seatNotice","This seat is already reserved.")}else{if(Object.values(seats).includes(student())){notice("seatNotice","You already have a seat reserved. Cancel it first.");return}seats[i]=student();save();notice("seatNotice","Seat S"+i+" reserved for "+student()+".")}};g.appendChild(b)}}
+function renderBooks(){let list=document.getElementById("bookList"),q=document.getElementById("bookSearch").value.toLowerCase();list.innerHTML="";books.filter(b=>(b.title+" "+b.author).toLowerCase().includes(q)).forEach(b=>{let card=document.createElement("div");card.className="book";card.innerHTML=`<h3>${b.title}</h3><div class="author">${b.author}</div><span class="tag">${b.copies} available</span><div style="margin-top:15px"><button class="btn" ${b.copies<1?"disabled":""}>Issue book</button></div>`;card.querySelector("button").onclick=()=>{if(!student()){notice("bookNotice","Enter your name above before issuing a book.");return}if(issued.some(x=>x.bookId===b.id&&x.student===student())){notice("bookNotice","You have already issued this book.");return}if(b.copies<1){notice("bookNotice","No copies currently available.");return}b.copies--;let now=new Date(),due=new Date(now);due.setDate(due.getDate()+14);issued.push({bookId:b.id,student:student(),issuedOn:now.toLocaleDateString(),due:due.toLocaleDateString()});save();notice("bookNotice",`"${b.title}" issued. Due in 14 days.`)};list.appendChild(card)})}
+function renderIssued(){let t=document.getElementById("issuedTable");t.innerHTML="";let mine=issued.filter(x=>x.student===student());if(!mine.length){t.innerHTML='<tr><td colspan="4">No books issued for this name yet.</td></tr>';return}mine.forEach(x=>{let b=books.find(z=>z.id===x.bookId);let tr=document.createElement("tr");tr.innerHTML=`<td>${b?b.title:"Book"}</td><td>${x.issuedOn}</td><td>${x.due}</td><td><button class="btn secondary">Return</button></td>`;tr.querySelector("button").onclick=()=>{if(b)b.copies++;issued=issued.filter(y=>y!==x);save();notice("returnNotice","Book returned successfully.")};t.appendChild(tr)})}
+function renderStats(){document.getElementById("availableSeats").textContent=32-Object.keys(seats).length;document.getElementById("availableBooks").textContent=books.reduce((s,b)=>s+b.copies,0);document.getElementById("issuedCount").textContent=issued.length}
+function render(){renderSeats();renderBooks();renderIssued();renderStats()}
+document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));btn.classList.add("active");document.getElementById(btn.dataset.tab).classList.add("active")});
+document.getElementById("bookSearch").addEventListener("input",renderBooks);
+render();
+</script>
+</body>
+</html>
